@@ -1,16 +1,49 @@
-// Дана функция ParseCitySubjson, обрабатывающая JSON-объект со списком городов конкретной страны:
-void ParseCitySubjson(vector<City>& cities, const Json& json, const string& country_name,
-                      const string& country_iso_code, const string& country_phone_code, const string& country_time_zone,
-                      const vector<Language>& languages) {
+#include <iostream>
+#include <limits>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <vector>
+#include <chrono>
+#include <ctime>  
+
+using namespace std;
+struct City{
+
+};
+const class Json{
+
+};
+struct Language{
+
+};
+
+struct ParseCitySubjsonRequest {
+  const string& country_name;
+  const string& country_iso_code;
+  const string& country_phone_code;
+  const string& country_time_zone;
+  const vector<Language>& languages;
+};
+
+// Р”Р°РЅР° С„СѓРЅРєС†РёСЏ ParseCitySubjson, РѕР±СЂР°Р±Р°С‚С‹РІР°СЋС‰Р°СЏ JSON-РѕР±СЉРµРєС‚ СЃРѕ СЃРїРёСЃРєРѕРј РіРѕСЂРѕРґРѕРІ РєРѕРЅРєСЂРµС‚РЅРѕР№ СЃС‚СЂР°РЅС‹:
+void ParseCitySubjson(vector<City>& cities, const Json& json, ParseCitySubjsonRequest parse_city_subject_request) {
     for (const auto& city_json : json.AsList()) {
         const auto& city_obj = city_json.AsObject();
-        cities.push_back({city_obj["name"s].AsString(), city_obj["iso_code"s].AsString(),
-                          country_phone_code + city_obj["phone_code"s].AsString(), country_name, country_iso_code,
-                          country_time_zone, languages});
+       cities.push_back({city_obj["name"s].AsString(),
+                          city_obj["iso_code"s].AsString(),
+                          parse_city_subject_request.country_phone_code + city_obj["phone_code"s].AsString(),
+                          parse_city_subject_request.country_name, parse_city_subject_request.country_iso_code,
+                          parse_city_subject_request.country_time_zone,
+                          parse_city_subject_request.languages});
     }
 }
 
-// ParseCitySubjson вызывается только из функции ParseCountryJson следующим образом:
+
+
+
+// ParseCitySubjson РІС‹Р·С‹РІР°РµС‚СЃСЏ С‚РѕР»СЊРєРѕ РёР· С„СѓРЅРєС†РёРё ParseCountryJson СЃР»РµРґСѓСЋС‰РёРј РѕР±СЂР°Р·РѕРј:
 void ParseCountryJson(vector<Country>& countries, vector<City>& cities, const Json& json) {
     for (const auto& country_json : json.AsList()) {
         const auto& country_obj = country_json.AsObject();
@@ -24,7 +57,11 @@ void ParseCountryJson(vector<Country>& countries, vector<City>& cities, const Js
         for (const auto& lang_obj : country_obj["languages"s].AsList()) {
             country.languages.push_back(FromString<Language>(lang_obj.AsString()));
         }
-        ParseCitySubjson(cities, country_obj["cities"s], country.name, country.iso_code, country.phone_code,
-                         country.time_zone, country.languages);
+  ParseCitySubjson(cities, country_obj["cities"s], {
+                         .country_name = country.name,
+                         .country_iso_code = country.iso_code,
+                         .country_phone_code = country.phone_code,
+                         .country_time_zone = country.time_zone,
+                         .languages = country.languages);
     }
 }
